@@ -72,11 +72,13 @@ for entry in "aurora aurora-silicon/nixos-aurora channel-testing" "home-manager 
   new_flake="${new_flake//$old/$new}"
 done
 new_plugins="$(cat "$plugins")"
-while IFS=$'\t' read -r name url old; do
-  new="$(pick "$url" HEAD "$old" "$name" </dev/null)"
+while IFS=$'\t' read -r name url old version; do
+  branch=HEAD   # a plugin pinned to a branch (version = 'name' in nvim) follows that branch
+  if [[ "$version" =~ ^\'(.+)\'$ ]]; then branch="${BASH_REMATCH[1]}"; fi
+  new="$(pick "$url" "$branch" "$old" "$name" </dev/null)"
   report "$name" "$old" "$new"
   new_plugins="$(jq --arg n "$name" --arg r "$new" '.plugins[$n].rev = $r' <<<"$new_plugins")"
-done < <(jq -r '.plugins | to_entries[] | [.key, .value.src, .value.rev] | @tsv' "$plugins")
+done < <(jq -r '.plugins | to_entries[] | [.key, .value.src, .value.rev, (.value.version // "")] | @tsv' "$plugins")
 
 if [ -n "$check" ]; then exit 0; fi
 if [ -z "$changed" ]; then echo "Nothing new is old enough yet."; exit 0; fi
