@@ -7,6 +7,7 @@
     ../../modules/lock.nix
     ../../modules/apps.nix
     ../../modules/terminal.nix
+    ../../modules/wallpaper.nix
   ];
 
   nixpkgs.config.allowUnfree = true;

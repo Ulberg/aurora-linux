@@ -44,8 +44,10 @@ in
   environment.variables.EDITOR = "nvim";
 
   environment.systemPackages = with pkgs; [
-    ghostty kitty neovim
+    ghostty neovim
     fzf ripgrep fd bat eza yazi lazygit gh delta btop jq
+    chafa          # show images in the terminal: chafa photo.jpg
+    poppler-utils  # PDF previews in yazi
   ];
 
   programs.tmux = {
@@ -70,6 +72,9 @@ in
       setw -g pane-base-index 1
       set -g renumber-windows on
       set -g allow-passthrough on
+      # Images in yazi inside tmux: it needs to know the real terminal (Ghostty)
+      set -ga update-environment TERM
+      set -ga update-environment TERM_PROGRAM
       set -s escape-time 0
       set -g history-limit 50000
 
