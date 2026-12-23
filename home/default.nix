@@ -14,6 +14,7 @@ in
     file = {
       ".zshrc".source = link "zsh/zshrc";
       ".p10k.zsh".source = link "zsh/p10k.zsh";
+      ".face".source = link "profile.png"; # account picture, same as the login screen
     };
   };
 
