@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, user, ... }:
 let
   ts = pkgs.vimPlugins.nvim-treesitter;
   # Highlighting and indentation in Neovim. Add a language here and rebuild.
@@ -49,6 +49,11 @@ in
     chafa          # show images in the terminal: chafa photo.jpg
     poppler-utils  # PDF previews in yazi
   ];
+
+  # Keep tmux (and what runs in it) alive after logging out: "lingering" keeps
+  # the user's systemd manager running. Set through the linger file rather than
+  # users.users.<user>.linger, because that account must not be declared here.
+  systemd.tmpfiles.rules = [ "f /var/lib/systemd/linger/${user} 0644 root root -" ];
 
   programs.tmux = {
     enable = true;
