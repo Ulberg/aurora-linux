@@ -1,0 +1,55 @@
+/* Tomorrow Day, same palette as Ghostty, Neovim and the lock screen. */
+@define-color bg       #ffffff;
+@define-color line     #efefef;
+@define-color fg       #4d4d4c;
+@define-color comment  #8e908c;
+@define-color blue     #4271ae;
+@define-color orange   #f5871f;
+@define-color red      #c82829;
+
+* {
+  font-family: "MonaspiceNe Nerd Font Mono";
+  font-size: 12px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar {
+  background: alpha(@bg, 0.92);
+  color: @comment;
+  border-bottom: 1px solid @line;
+}
+
+#workspaces { margin-left: 8px; }
+
+#workspaces button {
+  padding: 0 7px;
+  color: @comment;
+  background: transparent;
+  box-shadow: none;
+}
+
+#workspaces button.empty { color: alpha(@comment, 0.45); }
+
+#workspaces button.active {
+  color: @fg;
+  box-shadow: inset 0 -2px @blue;
+}
+
+#workspaces button:hover { background: @line; }
+
+#clock { color: @fg; margin-right: 10px; }
+
+#battery.charging, #battery.plugged { color: @blue; }
+#battery.low:not(.charging)      { color: @orange; }
+#battery.critical:not(.charging) { color: @red; }
+
+#wireplumber.muted, #network.disconnected { color: alpha(@comment, 0.6); }
+
+tooltip {
+  background: @bg;
+  color: @fg;
+  border: 1px solid @line;
+  border-radius: 6px;
+}

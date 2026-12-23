@@ -24,6 +24,7 @@ in
     "ghostty".source = link "ghostty";
     "bat".source = link "bat";
     "xkb".source = link "xkb";
+    "waybar".source = link "waybar";
   };
 
   # Text and code files open in Neovim inside Ghostty, from Files, Firefox or xdg-open.
