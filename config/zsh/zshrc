@@ -1,0 +1,27 @@
+# Plugins and prompt are set up by NixOS (nixos/terminal.nix).
+export ZVM_VI_EDITOR=nvim
+export PATH="$HOME/aurora-linux/bin:$PATH:$HOME/.local/bin"
+
+alias n='nvim'
+alias c='clear'
+alias cd='z'
+alias ls='eza --icons=always'
+alias cat='bat'
+alias lg='lazygit'
+alias tn='tmux new-session -A -s'
+alias tl='tmux list-sessions'
+alias ta='tmux attach-session'
+
+zn() { z "$1" && nvim }
+zc() { z "$1" && clear }
+
+# yazi: leave it with q and the shell follows to that folder
+y() {
+  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+  yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
+
+[ -f ~/.zshrc_private ] && source ~/.zshrc_private || true

@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# update                 move to the newest versions that are at least 30 days old
+# update --check         only show what would change
+# update --now NAME...   skip the wait for a security fix (aurora, home-manager, or a plugin)
+#
+# Supply chain rules:
+#  - every version is an exact commit, recorded in git
+#  - a commit counts as 30 days old only if everything before it is too, so a new
+#    commit with a faked old date is refused
+#  - only moves forward from what is installed; rewritten history is refused
+set -euo pipefail
+days=30
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/aurora-linux"
+plugins="config/nvim/nvim-pack-lock.json"
+check=''; now=' '
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --check) check=1 ;;
+    --now) shift; [ $# -gt 0 ] || { echo "Name what to update now, for example: update --now aurora"; exit 2; }; now=" $* "; break ;;
+    *) sed -n '2,4s/^# //p' "$0"; exit 2 ;;
+  esac
+  shift
+done
+cd "$repo"; mkdir -p "$cache"
+cutoff=$(( $(date +%s) - days * 86400 ))
+
+# pick URL BRANCH CURRENT NAME -> prints the commit to use (CURRENT if nothing newer qualifies)
+pick() {
+  local url=$1 branch=$2 current=$3 name=$4 dir tip newest=0 choice=$3 rev date
+  dir="$cache/$(sed 's#https://##; s#[^A-Za-z0-9._-]#_#g' <<<"$url").git"
+  [ -d "$dir" ] || git init -q --bare "$dir"
+  git -C "$dir" remote add origin "$url" 2>/dev/null || true
+  git -C "$dir" fetch -q --no-tags --filter=tree:0 origin "+$branch:refs/heads/tracked" ||
+    { echo "  $name: could not reach $url, left alone" >&2; echo "$current"; return; }
+  tip="$(git -C "$dir" rev-parse refs/heads/tracked)"
+  git -C "$dir" cat-file -e "$current^{commit}" 2>/dev/null ||
+    git -C "$dir" fetch -q --no-tags --filter=tree:0 origin "$current" 2>/dev/null || true
+  if ! git -C "$dir" merge-base --is-ancestor "$current" "$tip" 2>/dev/null; then
+    echo "  $name: WARNING, the installed version is not in the project's history any more. Left alone." >&2
+    echo "$current"; return
+  fi
+  if [[ "$now" == *" $name "* ]]; then echo "$tip"; return; fi
+  newest="$(git -C "$dir" show -s --format=%ct "$current")"
+  while read -r rev date; do
+    if [ "$date" -gt "$newest" ]; then newest=$date; fi
+    if [ "$newest" -gt "$cutoff" ]; then break; fi
+    choice=$rev
+  done < <(git -C "$dir" log --first-parent --reverse --format='%H %ct' "$current..$tip")
+  echo "$choice"
+}
+changed=''
+report() { # NAME OLD NEW
+  if [ "$2" = "$3" ]; then echo "  $1: up to date"; else echo "  $1: ${2:0:8} -> ${3:0:8}"; changed=1; fi
+}
+
+if [ -z "$check" ] && ! git diff --quiet HEAD -- flake.nix flake.lock "$plugins"; then
+  echo "flake.nix, flake.lock or the Neovim lock file has unsaved changes. Commit them first."; exit 1
+fi
+for n in $now; do
+  case "$n" in aurora|home-manager) ;; *) jq -e --arg n "$n" '.plugins[$n]' "$plugins" >/dev/null || { echo "Unknown name: $n"; exit 2; } ;; esac
+done
+
+echo "==> Looking for versions at least $days days old"
+[ "$now" = ' ' ] || echo "    WITHOUT the wait for:$now"
+new_flake="$(cat flake.nix)"
+for entry in "aurora aurora-silicon/nixos-aurora channel-testing" "home-manager nix-community/home-manager master"; do
+  read -r name path branch <<<"$entry"
+  old="$(grep -oE "github:$path/[0-9a-f]{40}" flake.nix | grep -oE '[0-9a-f]{40}$')"
+  new="$(pick "https://github.com/$path" "$branch" "$old" "$name")"
+  report "$name" "$old" "$new"
+  new_flake="${new_flake//$old/$new}"
+done
+new_plugins="$(cat "$plugins")"
+while IFS=$'\t' read -r name url old; do
+  new="$(pick "$url" HEAD "$old" "$name" </dev/null)"
+  report "$name" "$old" "$new"
+  new_plugins="$(jq --arg n "$name" --arg r "$new" '.plugins[$n].rev = $r' <<<"$new_plugins")"
+done < <(jq -r '.plugins | to_entries[] | [.key, .value.src, .value.rev] | @tsv' "$plugins")
+
+if [ -n "$check" ]; then exit 0; fi
+if [ -z "$changed" ]; then echo "Nothing new is old enough yet."; exit 0; fi
+
+undo() { git checkout -q HEAD -- flake.nix flake.lock "$plugins"; echo "Update cancelled: the versions are back as they were."; }
+trap undo ERR INT
+printf '%s\n' "$new_flake" > flake.nix
+printf '%s\n' "$new_plugins" > "$plugins"
+nix --extra-experimental-features 'nix-command flakes' flake lock
+"$repo/bin/rebuild"
+trap - ERR INT
+
+echo "==> Neovim plugins"
+nvim --headless '+packupdate! ++lockfile' +qa || echo "Plugins did not update. Open nvim and run :packupdate ++lockfile"
+echo
+git commit -q -m "Update $(date +%F)" -- flake.nix flake.lock "$plugins" && echo "Saved in git. 'git push' to back it up." ||
+  echo "Updated, but not committed. Run: git commit -am 'Update'"
+echo "Restart when it suits you, so a new kernel takes effect."

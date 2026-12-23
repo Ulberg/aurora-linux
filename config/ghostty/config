@@ -1,0 +1,8 @@
+font-family = MonaspiceNe Nerd Font Mono
+font-size = 14
+theme = Tomorrow
+window-decoration = none
+copy-on-select = clipboard
+confirm-close-surface = false
+command = /run/current-system/sw/bin/zsh
+keybind = shift+enter=text:\n

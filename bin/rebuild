@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# rebuild: apply this repo to the computer (NixOS, then the home folder).
+# Changes no versions. If a build fails, the running system stays as it was.
+set -euo pipefail
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+host="${AURORA_HOST:-neo}"
+[ "$(id -u)" != 0 ] || { echo "Run this as yourself, without sudo."; exit 1; }
+nix_() { nix --extra-experimental-features 'nix-command flakes' "$@"; }
+
+git -C "$repo" add -A   # flakes only see files git knows about
+
+echo "==> Checking what has to be compiled"
+plan="$(mktemp)"; trap 'rm -f "$plan"' EXIT
+if ! nix_ build --dry-run --no-link "$repo#nixosConfigurations.$host.config.system.build.toplevel" \
+    "$repo#homeConfigurations.$USER.activationPackage" >"$plan" 2>&1; then
+  tail -40 "$plan"; echo; echo "The config has an error (above). Nothing was changed."; exit 1
+fi
+big="$(sed -n '/will be built/,/will be fetched/p' "$plan" |
+  grep -oE '[a-z0-9]{32}-(hyprland-[0-9]|chromium-unwrapped|electron-unwrapped|firefox-unwrapped|webkitgtk|ghostty-[0-9]|vicinae-[0-9]|qtwebengine|opencv-|mesa-[0-9]|linux-[0-9]|linux-asahi)[^ ]*\.drv' | cut -c34- | sort -u || true)"
+if [ -n "$big" ]; then
+  echo "No ready-made copy exists of these, so the Mac would compile them. That can take hours:"
+  sed 's/^/    /' <<<"$big"
+  read -rp "Continue anyway? [y/N] " answer
+  [ "$answer" = y ] || { echo "Stopped. Nothing was changed."; exit 1; }
+fi
+
+echo "==> System"
+nixos-rebuild switch --sudo --flake "$repo#$host" --max-jobs 1 --cores 4
+echo "==> Home folder"
+out="$(nix_ build --no-link --print-out-paths --max-jobs 1 --cores 4 "$repo#homeConfigurations.$USER.activationPackage")"
+# Links from the first setup (neo-dotfiles, later ~/dotfiles) are in the way; the files they point to stay.
+for f in "$HOME/.zshrc" "$HOME/.p10k.zsh"; do
+  if [ -L "$f" ] && [[ "$(readlink "$f")" == "$HOME/neo-dotfiles/"* || "$(readlink "$f")" == "$HOME/dotfiles/"* ]]; then rm "$f"; fi
+done
+HOME_MANAGER_BACKUP_EXT="before-$(date +%Y%m%d-%H%M%S)" "$out/activate"
+echo "==> Done"
