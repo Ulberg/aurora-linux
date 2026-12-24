@@ -1,28 +1,56 @@
 # Keys
 
+| Hold | For |
+|---|---|
+| Cmd+Option | Going somewhere: an app, a window, a workspace |
+| Cmd | What it does on macOS |
+| Cmd+Ctrl | Changing the desktop: move, resize, fullscreen, lock |
+| Ctrl | The terminal, tmux and vim |
+
+## Cmd+Option: go somewhere
+| Keys | Goes to |
+|---|---|
+| G F O S T X E | Ghostty, Firefox, Obsidian, Slack, Tidal, 1Password, Files (starts it if needed) |
+| H J K L | Window to the left, below, above, right |
+| 1-9 | Workspace |
+| D | Pop-up workspace |
+| Left Right | Previous, next tab |
+
+## Cmd+Ctrl: change the desktop
 | Keys | Action |
 |---|---|
-| Cmd+Space | Launcher (Vicinae) |
-| Cmd+R | This list |
-| Cmd+Option+G F O S T X E | Ghostty, Firefox, Obsidian, Slack, Tidal, 1Password, Files |
-| Cmd+Return | New terminal window |
-| Cmd+Tab | Previous window |
-| Cmd+H J K L | Focus window left, down, up, right |
-| Cmd+Shift+H J K L | Move window |
-| Cmd+Ctrl+H J K L | Resize window |
-| Cmd+1-9 / Cmd+Shift+1-9 | Go to workspace / send window there |
-| Cmd+Shift+F / Cmd+M | Fullscreen / fill but keep the bar |
-| Cmd+D / Cmd+Shift+D | Pop-up workspace / send window there |
-| Cmd+Q | Close window |
-| Cmd+C X V A Z S W F T | Copy, cut, paste, select all, undo, save, close tab, find, new tab |
-| Cmd+Shift+V | Clipboard history |
-| Cmd+P | Click anything: type the letters shown |
-| Cmd+Shift+P | Click by grid, if Cmd+P misses something |
-| Cmd+Shift+S | Screenshot an area to the clipboard |
-| Cmd+Backspace | Delete the line (terminal) |
-| Cmd+Ctrl+Q | Lock (closing the lid also locks) |
-| Cmd+Shift+E | Log out |
+| H J K L | Move the window (add Shift to resize) |
+| 1-9 / D | Send the window to a workspace / the pop-up workspace |
+| F / M | Fullscreen / fill the screen but keep the bar |
+| Q | Lock (closing the lid also locks) |
+| V | Clipboard history |
+| Space | Emoji |
+
+## Cmd: as on macOS
+| Keys | Action |
+|---|---|
+| Cmd+Space | Launcher |
+| Cmd+Shift+Space | Click anything: type the letters shown (Cmd+Ctrl+Shift+Space: by grid) |
+| Cmd+Tab / Cmd+< | Previous window / next window of the same app |
+| Cmd+W / Cmd+Q | Close tab / quit the app |
+| Cmd+H / Cmd+M | Hide app / minimize window. Cmd+Option+letter or Cmd+Tab brings it back |
+| Cmd+C X V, Cmd+Shift+V | Copy, cut, paste, paste without formatting |
+| Cmd+A Z S, Cmd+Shift+Z | Select all, undo, save, redo |
+| Cmd+F G | Find, find next |
+| Cmd+T N, Cmd+Shift+T | New tab, new window, reopen tab |
+| Cmd+L R, Cmd+1-9 | Address bar, reload, go to tab |
+| Cmd+plus, minus, 0 | Zoom |
+| Cmd+K / Cmd+, | In Ghostty: clear the screen / settings |
+| Cmd+Left Right / Up Down | Start, end of line / of page (add Shift to select) |
+| Option+Left Right | One word (add Shift to select) |
+| Option+Backspace / Cmd+Backspace | Delete word / to the start of the line |
+| Cmd+Shift+3 / 4 | Screenshot of the screen / an area, to Pictures/Screenshots (add Ctrl: clipboard) |
+| Cmd+Shift+Q twice | Log out |
+| Cmd+? | This list |
 | Caps Lock | Escape |
+
+Other Cmd letters are passed on as Ctrl plus the letter, which is what most
+Linux apps expect. Inside the launcher, use Ctrl+C and Ctrl+V.
 
 ## tmux (prefix is Ctrl+Space)
 | Keys | Action |

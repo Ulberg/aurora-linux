@@ -6,3 +6,4 @@ copy-on-select = clipboard
 confirm-close-surface = false
 command = /run/current-system/sw/bin/zsh
 keybind = shift+enter=text:\n
+keybind = ctrl+shift+k=clear_screen
