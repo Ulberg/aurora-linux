@@ -5,7 +5,7 @@ let
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/config/${path}";
 in
 {
-  imports = [ ./git.nix ];
+  imports = [ ./git.nix ./theme.nix ];
 
   home = {
     username = user;
@@ -25,6 +25,7 @@ in
     "bat".source = link "bat";
     "xkb".source = link "xkb";
     "waybar".source = link "waybar";
+    "swayosd".source = link "swayosd";
   };
 
   # Text and code files open in Neovim inside Ghostty, from Files, Firefox or xdg-open.

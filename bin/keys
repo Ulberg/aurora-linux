@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# keys: search the shortcut list (KEYS.md). Type to filter; Esc or Enter closes.
+# Opened in a floating window by Cmd+? (config/hypr/hyprland.lua).
+set -euo pipefail
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+
+# Every table row of KEYS.md as "full shortcut   what it does   (section)".
+# In sections named after a modifier ("## Cmd+Option: go somewhere") the rows
+# list only the extra key, so the modifier is put in front.
+awk -F'|' '
+  /^## / {
+    title = substr($0, 4); mods = ""; place = title
+    if (title ~ /^Cmd[^:]*:/) { mods = title; sub(/:.*/, "", mods); place = mods }
+    sub(/ *\(.*\)$/, "", place); sub(/:.*/, "", place)
+    next
+  }
+  /^\|/ {
+    if (!intable) { intable = 1; next }            # header row of a table
+    keys = $2; action = $3
+    gsub(/^ +| +$/, "", keys); gsub(/^ +| +$/, "", action)
+    if (keys ~ /^-+$/) next                        # |---|---|
+    if (mods != "" && keys !~ /^Cmd/) keys = mods "+" keys
+    printf "%-34s %-62s %s\n", keys, action, place
+    next
+  }
+  { intable = 0 }
+' "$repo/KEYS.md" |
+  fzf --prompt='shortcut › ' --layout=reverse --no-sort --info=inline \
+      --header='Type to search · Esc to close' --bind='enter:abort' >/dev/null || true

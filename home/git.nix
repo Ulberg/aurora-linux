@@ -21,7 +21,7 @@
         pager = "delta";
       };
       interactive.diffFilter = "delta --color-only";
-      delta.navigate = true;
+      delta = { navigate = true; syntax-theme = "base16"; }; # terminal colours, see home/theme.nix
       merge.conflictStyle = "diff3";
       push = {
         default = "current";

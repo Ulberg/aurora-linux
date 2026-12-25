@@ -344,10 +344,14 @@ do
   -- change the command under that to load whatever the name of that colorscheme is.
   --
   -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-  -- ENDRE: light Tomorrow theme, same as Ghostty
-  vim.pack.add { gh 'chriskempson/base16-vim' }
-  vim.o.background = 'light'
-  vim.cmd.colorscheme 'base16-tomorrow'
+  -- ENDRE: colours come from home/theme.nix (written to ~/.config/theme/nvim.lua),
+  -- turned into a colour scheme by mini.base16 (part of mini.nvim).
+  local ok_theme, theme = pcall(dofile, vim.fn.expand '~/.config/theme/nvim.lua')
+  vim.pack.add { gh 'nvim-mini/mini.nvim' }
+  if ok_theme then
+    vim.o.background = theme.background
+    require('mini.base16').setup { palette = theme.palette, use_cterm = true }
+  end
   vim.cmd.hi 'Comment gui=none'
 
   -- Highlight todo, notes, etc in comments

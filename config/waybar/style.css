@@ -1,11 +1,5 @@
-/* Tomorrow Day, same palette as Ghostty, Neovim and the lock screen. */
-@define-color bg       #ffffff;
-@define-color line     #efefef;
-@define-color fg       #4d4d4c;
-@define-color comment  #8e908c;
-@define-color blue     #4271ae;
-@define-color orange   #f5871f;
-@define-color red      #c82829;
+/* Colours come from home/theme.nix (written to ~/.config/theme/colors.css). */
+@import url("../theme/colors.css");
 
 * {
   font-family: "MonaspiceNe Nerd Font Mono";

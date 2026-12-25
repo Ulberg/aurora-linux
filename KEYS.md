@@ -25,6 +25,7 @@
 | Q | Lock (closing the lid also locks) |
 | V | Clipboard history |
 | Space | Emoji |
+| W / B / A | Wi-Fi / Bluetooth / sound (q or Esc closes) |
 
 ## Cmd: as on macOS
 | Keys | Action |
@@ -46,7 +47,7 @@
 | Option+Backspace / Cmd+Backspace | Delete word / to the start of the line |
 | Cmd+Shift+3 / 4 | Screenshot of the screen / an area, to Pictures/Screenshots (add Ctrl: clipboard) |
 | Cmd+Shift+Q twice | Log out |
-| Cmd+? | This list |
+| Cmd+? | Search the shortcuts (type to filter, Esc closes) |
 | Caps Lock | Escape |
 
 Other Cmd letters are passed on as Ctrl plus the letter, which is what most

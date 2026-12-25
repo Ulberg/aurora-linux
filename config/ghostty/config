@@ -1,6 +1,7 @@
 font-family = MonaspiceNe Nerd Font Mono
 font-size = 8
-theme = Tomorrow
+# colours come from home/theme.nix
+config-file = ?~/.config/theme/ghostty
 window-decoration = none
 copy-on-select = clipboard
 confirm-close-surface = false

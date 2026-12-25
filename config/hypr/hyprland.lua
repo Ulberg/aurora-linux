@@ -25,6 +25,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("vicinae server")
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
+  hl.exec_cmd("swayosd-server") -- volume and brightness pop-ups
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   hl.exec_cmd("1password --silent")
   hl.exec_cmd('swaybg -m fill -i "$HOME/aurora-linux/config/wallpaper.jpg"') -- same picture as the login and lock screens
@@ -93,7 +94,7 @@ run(change .. " + V", "vicinae vicinae://extensions/vicinae/clipboard/history")
 run(mod .. " + Space", "vicinae toggle")
 run(mod .. " + SHIFT + Space", "wl-kbptr -o modes=floating,click -o mode_floating.source=detect") -- as Shortcat
 run(change .. " + SHIFT + Space", "wl-kbptr -o modes=tile,bisect") -- by grid, when that misses something
-run(mod .. " + SHIFT + plus", "ghostty -e bat --paging=always --style=plain ~/aurora-linux/KEYS.md") -- Cmd+? is Help
+run(mod .. " + SHIFT + plus", "ghostty --class=aurora.panel -e $HOME/aurora-linux/bin/keys") -- Cmd+? is Help: search the shortcuts (bin/keys)
 
 -- Screenshots: to a file, or with Ctrl to the clipboard
 local shot = 'mkdir -p ~/Pictures/Screenshots && grim %s ~/Pictures/Screenshots/"$(date +%%Y-%%m-%%d_%%H.%%M.%%S)".png'
@@ -253,9 +254,18 @@ mac(mod .. " + BackSpace", function()
 end, { "CTRL", "U" })
 
 ------------------------------------------------------------------ volume and brightness
+-- SwayOSD changes the value and shows a small pop-up (style: config/swayosd/style.css)
 local rep = { locked = true, repeating = true }
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), rep)
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), rep)
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), rep)
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), rep)
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), rep)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume raise --max-volume 100"), rep)
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume lower"), rep)
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), rep)
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("swayosd-client --brightness raise"), rep)
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower"), rep)
+
+------------------------------------------------------------------ settings panels and the shortcut search
+-- Small terminal programs in a floating, centred window
+hl.window_rule({ name = "floating-panels", match = { class = "^aurora\\.panel$" }, float = true, size = "900 560", center = true })
+local function panel(cmd) return "ghostty --class=aurora.panel -e " .. cmd end
+run(change .. " + W", panel("nmtui"))       -- Wi-Fi
+run(change .. " + B", panel("bluetuith"))   -- Bluetooth
+run(change .. " + A", panel("pulsemixer"))  -- sound: volume per app, outputs, inputs
