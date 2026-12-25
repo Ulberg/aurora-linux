@@ -12,7 +12,7 @@ My computer, as code: NixOS on Apple Silicon (Aurora), Hyprland, Home Manager.
 | See what an update would do | `update --check` |
 | Get a security fix today | `update --now aurora` |
 | Undo a system change | `sudo nixos-rebuild switch --rollback`, or press Esc at startup and pick an older one |
-| See my shortcuts | Cmd+R, or `KEYS.md` |
+| See my shortcuts | Cmd+?, or `KEYS.md` |
 
 ## How updates stay safe
 

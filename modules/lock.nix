@@ -7,7 +7,7 @@
 {
   programs.hyprlock.enable = true;
 
-  # Fingerprint at the login screen too, e.g. after logging out (Cmd+Shift+E).
+  # Fingerprint at the login screen too, e.g. after logging out (Cmd+Shift+Q twice).
   # Aurora patches the GNOME login screen at startup; nothing is compiled.
   # A fingerprint login does not unlock the GNOME keyring, where gh keeps its
   # GitHub token: the first gh command after such a login asks for the password.
