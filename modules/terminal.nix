@@ -48,6 +48,7 @@ in
     fzf ripgrep fd bat eza yazi lazygit gh delta btop jq
     chafa          # show images in the terminal: chafa photo.jpg
     poppler-utils  # PDF previews in yazi
+    unzip          # opening .zip files in Neovim and yazi
   ];
 
   # Keep tmux (and what runs in it) alive after logging out: "lingering" keeps
