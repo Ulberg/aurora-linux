@@ -49,6 +49,7 @@ in
     chafa          # show images in the terminal: chafa photo.jpg
     poppler-utils  # PDF previews in yazi
     unzip          # opening .zip files in Neovim and yazi
+    tree-sitter    # nvim-treesitter checks for it; parsers still come from the list above
   ];
 
   # Keep tmux (and what runs in it) alive after logging out: "lingering" keeps
