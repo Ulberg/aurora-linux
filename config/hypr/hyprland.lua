@@ -27,7 +27,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("mako")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   hl.exec_cmd("1password --silent")
-  hl.exec_cmd('[ -f "$HOME/Pictures/wallpaper.jpg" ] && swaybg -m fill -i "$HOME/Pictures/wallpaper.jpg"')
+  hl.exec_cmd('swaybg -m fill -i "$HOME/aurora-linux/config/wallpaper.jpg"') -- same picture as the login and lock screens
 end)
 
 local function run(keys, cmd) hl.bind(keys, hl.dsp.exec_cmd(cmd)) end
