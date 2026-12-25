@@ -1,6 +1,6 @@
 # `dev`: Claude Code and a project's tools in a Podman container (see bin/dev).
 # Rootless Podman only: no Docker socket, no `docker` command.
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let images = import ../config/dev/image.nix { inherit pkgs; };
 in
 {
@@ -9,6 +9,10 @@ in
     dockerCompat = false;
     dockerSocket.enable = false;
   };
+  # No Podman API sockets either (root's and mine): dev runs podman directly,
+  # and a socket is one more way to control containers.
+  systemd.sockets.podman.wantedBy = lib.mkForce [ ];
+  systemd.user.sockets.podman.wantedBy = lib.mkForce [ ];
 
   # bin/dev loads the images from here, and the proxy settings with them,
   # so they change together with `rebuild`.
