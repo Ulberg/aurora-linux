@@ -1,0 +1,37 @@
+# iron-proxy settings for `dev` (keys checked against iron-proxy v0.61.0).
+# Everything not listed under domains is refused. PROXY_IP is filled in by `dev`.
+dns:
+  listen: ":53"
+  proxy_ip: "PROXY_IP" # every name the container looks up points here
+proxy:
+  http_listen: ":80"
+  https_listen: ":443"
+  tunnel_listen: ":8080" # for HTTP_PROXY / HTTPS_PROXY
+  max_request_body_bytes: 33554432 # 32 MiB: long Claude sessions pass the 1 MiB default
+  upstream_response_header_timeout: "5m" # Claude can think longer than the 30 s default
+  # Never connect to the Mac, the home network or the VPN, even for an allowed name.
+  upstream_deny_cidrs:
+    - "127.0.0.0/8"
+    - "::1/128"
+    - "0.0.0.0/8"
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+    - "100.64.0.0/10"
+    - "169.254.0.0/16"
+    - "fc00::/7"
+    - "fe80::/10"
+    - "fd00:ec2::254/128"
+tls:
+  ca_cert: "/certs/ca.crt"
+  ca_key: "/certs/ca.key"
+transforms:
+  - name: allowlist
+    config:
+      domains:
+        - "api.anthropic.com"
+        - "claude.ai"
+        - "platform.claude.com"
+        - "registry.npmjs.org"
+log:
+  level: "info" # one line per request: host, path, allowed or not. Never the contents.

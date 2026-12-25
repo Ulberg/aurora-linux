@@ -13,6 +13,7 @@ My computer, as code: NixOS on Apple Silicon (Aurora), Hyprland, Home Manager.
 | Get a security fix today | `update --now aurora` |
 | Undo a system change | `sudo nixos-rebuild switch --rollback`, or press Esc at startup and pick an older one |
 | See my shortcuts | Cmd+?, or `KEYS.md` |
+| Let Claude Code work on a project, walled off | `dev` in the project folder (see below) |
 
 ## How updates stay safe
 
@@ -24,6 +25,21 @@ My computer, as code: NixOS on Apple Silicon (Aurora), Hyprland, Home Manager.
 - Not covered: Firefox extensions update themselves, and web apps (Slack, Tidal) are
   whatever their website serves.
 
+## dev: Claude Code in a sandbox
+
+Run `dev` in a Git project to start Claude Code in a Podman container, or `dev --shell` for a shell.
+The container sees only that folder, with its `.git` read-only, so nothing in it can plant a Git hook.
+It has no home folder, SSH keys, 1Password or other sockets, and none of my environment.
+It reaches only the sites in `config/dev/proxy.yaml`, through iron-proxy; everything else gets no connection.
+npm and pnpm refuse package versions younger than 30 days.
+
+- On exit, `dev` lists anything new that could run on the Mac later: changed `package.json` scripts,
+  `.envrc`, nested `.git` folders, links out of the project. Read the diff before running anything.
+- Claude's sign-in is shared by all projects and lives inside the container, so code in it could use it.
+- The allowed sites can still be used to send the project out.
+- Everything `dev` keeps is in `~/.dev` (images, sign-in, proxy certificate, logs). Delete it to start over.
+- The image is built from the pinned nixpkgs by `rebuild` (`config/dev/image.nix`), so `update` covers it.
+
 ## Where things are
 
     flake.nix      versions, and which computers exist
@@ -31,7 +47,7 @@ My computer, as code: NixOS on Apple Silicon (Aurora), Hyprland, Home Manager.
     modules/       system: desktop, lock and Touch ID, apps, terminal
     home/          Home Manager: links config/ into place, Git settings
     config/        the settings files themselves
-    bin/           update and rebuild
+    bin/           update, rebuild and dev
 
 ## Setting up again from nothing
 

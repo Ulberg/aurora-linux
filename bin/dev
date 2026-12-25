@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# dev            Claude Code in a container, for the Git project in this folder
+# dev --shell    a shell in the same container
+#
+# The container sees only this folder (its .git read-only) and reaches only the
+# sites listed in config/dev/proxy.yaml. Everything dev keeps is in ~/.dev:
+# delete that folder to start over (you sign in to Claude again).
+set -euo pipefail
+cmd=(claude)
+case "${1:-}" in
+  "") ;;
+  --shell) cmd=(bash) ;;
+  *) sed -n '2,3s/^# //p' "$0"; exit 2 ;;
+esac
+
+etc="${DEV_SANDBOX_ETC:-/etc/dev-sandbox}"
+state="$HOME/.dev"
+project="$(pwd -P)"
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd -P)"
+die() { echo "dev: $*" >&2; exit 1; }
+
+# --- Is this a folder dev may open? ---------------------------------------
+for place in / "$HOME" "$repo" "$state"; do
+  place="$(readlink -f "$place")"
+  if [ "$project" = "$place" ] || [[ "$place/" == "$project/"* ]]; then
+    die "not here: the container would see $place. Go into a project folder."
+  fi
+done
+for place in "$repo" "$state"; do
+  [[ "$project" != "$place/"* ]] || die "not inside $place."
+done
+if [ -f .git ]; then
+  die ".git is a file, so this is a worktree or submodule. Its real .git is elsewhere and the container could not be kept from changing it. Use a normal clone."
+fi
+[ -d .git ] || die "no .git here. Run 'git init' first, so you can see what the container changed."
+envs="$(find . -maxdepth 3 -name node_modules -prune -o -name '.env*' ! -name .envrc -type f -print)"
+[ -z "$envs" ] || { echo "dev: warning: the container can read these:"; sed 's/^/    /' <<<"$envs"; }
+
+# --- Podman, with everything kept in ~/.dev --------------------------------
+mkdir -p -m 700 "$state"
+mkdir -p "$state/podman/config/containers" "$state/podman/data" "$state/logs" "$state/run"
+p() {
+  XDG_CONFIG_HOME="$state/podman/config" XDG_DATA_HOME="$state/podman/data" \
+    podman "$@" 2> >(grep -vE 'subuid|single mapping' >&2)
+}
+# Images only come from this computer's Nix store, never from a registry.
+cat >"$state/podman/config/containers/policy.json" <<'EOF'
+{"default":[{"type":"reject"}],"transports":{"docker-archive":{"":[{"type":"insecureAcceptAnything"}]}}}
+EOF
+
+# Remove what an earlier run left behind if it was killed.
+leftovers() { # KIND FIELD LIST-COMMAND...   names are dev-PID or dev-PID-proxy
+  local kind=$1 field=$2 name pid; shift 2
+  for name in $("$@" --filter label=devpid --format "{{.$field}}" 2>/dev/null || true); do
+    pid="${name#dev-}"; pid="${pid%-proxy}"
+    kill -0 "$pid" 2>/dev/null || p "$kind" rm -f "$name" >/dev/null 2>&1 || true
+  done
+}
+leftovers container Names p ps -a
+leftovers network Name p network ls
+for dir in "$state"/run/dev-*; do
+  [ ! -d "$dir" ] || kill -0 "${dir##*/dev-}" 2>/dev/null || rm -rf "$dir"
+done
+
+# load SOURCE NAME -> loads the image built by `rebuild` if needed, prints NAME:TAG
+load() {
+  local tag
+  tag="$(basename "$(readlink -f "$1")")"; tag="${tag%%-*}"
+  if ! p image exists "$2:$tag"; then
+    echo "dev: loading $2 (first run after a rebuild)..." >&2
+    loaded="$("$1" 2>/dev/null | p load 2>/dev/null | sed -n 's/^Loaded image: //p')"
+    [ -n "$loaded" ] || die "could not load $2 from $1"
+    p tag "$loaded" "$2:$tag"
+    [ "$loaded" = "$2:$tag" ] || p untag "$loaded" "$loaded"
+  fi
+  echo "$2:$tag"
+}
+dev_image="$(load "$etc/dev-image" localhost/dev)"
+proxy_image="$(load "$etc/proxy-image" localhost/dev-proxy)"
+for old in $(p images --format '{{.Repository}}:{{.Tag}}' | grep -E '^localhost/dev(-proxy)?:' | grep -vxF -e "$dev_image" -e "$proxy_image"); do
+  p rmi "$old" >/dev/null 2>&1 || true
+done
+
+# The proxy's certificate authority, made once. The key never enters the dev container.
+if [ ! -f "$state/ca/ca.key" ]; then
+  mkdir -p -m 700 "$state/ca"
+  p run --rm --network none -v "$state/ca:/out" "$proxy_image" generate-ca -outdir /out -expiry-hours 43800 >/dev/null
+  chmod 600 "$state/ca/ca.key"
+fi
+p volume exists dev-claude || p volume create dev-claude >/dev/null
+
+# --- One run: an internal network, the proxy, the container ---------------
+id="dev-$$"
+run="$state/run/$id"
+find "$state/logs" -name '*.log' -mtime +30 -delete
+
+snapshot() { # things in the project that could run on this computer later
+  (
+    cd "$project"
+    find . -path ./.git -prune -o -name .git -print | sed 's/^/new .git: /'
+    find . -path ./.git -prune -o -type l -print | while read -r link; do
+      case "$(readlink -f "$link")" in "$project"|"$project"/*) ;; *) echo "link out of the project: $link -> $(readlink "$link")" ;; esac
+    done
+    [ ! -f .envrc ] || echo ".envrc changed: $(sha256sum <.envrc | cut -c1-12)"
+    find . -name node_modules -prune -o -path ./.git -prune -o -name package.json -print | while read -r f; do
+      echo "scripts changed in $f: $(jq -c '.scripts // {}' "$f" 2>/dev/null | sha256sum | cut -c1-12)"
+    done
+  ) | sort
+}
+before="$(snapshot)"
+
+cleanup() {
+  status=$?
+  trap - EXIT INT TERM HUP
+  p rm -f -t 0 "$id" "$id-proxy" >/dev/null 2>&1 || true
+  p network rm -f "$id" >/dev/null 2>&1 || true
+  rm -rf "$run"
+  changes="$(comm -13 <(echo "$before") <(snapshot))"
+  if [ -n "$changes" ]; then
+    echo "dev: check these before running anything here outside the container:"
+    sed 's/: [0-9a-f]\{12\}$//; s/^/    /' <<<"$changes"
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
+p network create --internal --disable-dns --label devpid=$$ "$id" >/dev/null
+subnet="$(p network inspect -f '{{range .Subnets}}{{.Subnet}}{{end}}' "$id")"
+proxy_ip="${subnet%.*}.2"
+mkdir -p "$run"
+sed "s/PROXY_IP/$proxy_ip/" "$etc/proxy.yaml" >"$run/proxy.yaml"
+
+p run -d --name "$id-proxy" --label devpid=$$ \
+  --cap-drop=all --cap-add=NET_BIND_SERVICE --security-opt=no-new-privileges \
+  --read-only --memory=256m --pids-limit=256 --http-proxy=false \
+  --network "$id:ip=$proxy_ip" --network podman \
+  -v "$run/proxy.yaml:/etc/proxy.yaml:ro" -v "$state/ca:/certs:ro" \
+  --log-driver k8s-file --log-opt "path=$state/logs/$(date +%F)-$id.log" \
+  "$proxy_image" -config /etc/proxy.yaml >/dev/null
+sleep 1
+[ "$(p container inspect -f '{{.State.Running}}' "$id-proxy")" = true ] ||
+  die "the proxy did not start. Its log: $state/logs/$(date +%F)-$id.log"
+
+proxy="http://$proxy_ip:8080"
+p run --rm -it --name "$id" --label devpid=$$ --hostname dev \
+  --cap-drop=all --security-opt=no-new-privileges \
+  --read-only --tmpfs /tmp:rw,exec,size=1g --tmpfs /home/dev:rw,exec,size=1g \
+  --memory=2g --memory-swap=4g --pids-limit=1024 \
+  --http-proxy=false --network "$id" --dns "$proxy_ip" \
+  -v "$project:/work" -v "$project/.git:/work/.git:ro" \
+  -v dev-claude:/claude -v "$state/ca/ca.crt:/etc/dev/ca.crt:ro" \
+  -e HTTP_PROXY="$proxy" -e HTTPS_PROXY="$proxy" -e http_proxy="$proxy" -e https_proxy="$proxy" \
+  -e TERM=xterm-256color -e COLORTERM=truecolor \
+  -w /work "$dev_image" "${cmd[@]}"

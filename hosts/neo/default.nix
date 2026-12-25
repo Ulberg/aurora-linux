@@ -8,6 +8,7 @@
     ../../modules/apps.nix
     ../../modules/terminal.nix
     ../../modules/wallpaper.nix
+    ../../modules/dev-sandbox.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
