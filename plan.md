@@ -12,25 +12,22 @@ modules/            shared system settings only: apps, terminal, desktop, wallpa
 config/             shared app settings only: Hyprland, Waybar, hyprlock, Ghostty, zsh, nvim
 hosts/
   neo/
-    default.nix     imports the shared modules + the Neo's own pieces
+    default.nix     imports the base (modules/default.nix) + the Neo's own pieces
     machine.nix     disk IDs, written by the installer (never edit)
     hardware.nix    lid, battery, fingerprint at the login screen
     config/         the Neo's overrides for the shared app settings
-      hypr.lua        built-in keyboard (nomac) and trackpad
+      hypr.lua        trackpad
       hyprlock.conf   the fingerprint prompt
       waybar.jsonc    right side of the bar, battery included
-      ghostty         (empty unless the Neo needs something)
-      zshrc           (empty unless the Neo needs something)
   mini/
-    default.nix, machine.nix, hardware.nix
-    config/         the same file names, the Mini's version (or empty)
+    default.nix, machine.nix, hardware.nix, media.nix
+    config/hypr.lua only the Stremio shortcut and no lock during films
 ```
 
 ## 2. How the overrides are loaded
 
 - **System (Nix):** the flake builds each Mac from `./hosts/<name>`, and that
-  host's `default.nix` imports the shared modules plus its own files. This
-  already works today.
+  host's `default.nix` imports the base (`modules/default.nix`) plus its own files.
 - **App settings:** Home Manager links `~/.config/host` to
   `hosts/<this machine>/config/`. Each shared file includes one fixed path:
 
@@ -38,7 +35,7 @@ hosts/
   |---|---|
   | Hyprland | `dofile(os.getenv("HOME") .. "/.config/host/hypr.lua")` |
   | hyprlock | `source = ~/.config/host/hyprlock.conf` |
-  | Waybar | `"include": ["~/.config/host/waybar.jsonc"]` |
+  | Waybar | `"include"`: the host's file, then `defaults.jsonc`; the first to set something wins |
   | Ghostty | `config-file = ?~/.config/host/ghostty` (`?` = skip if missing) |
   | zsh | `[ -f ~/.config/host/zshrc ] && source ~/.config/host/zshrc` |
 
@@ -50,8 +47,9 @@ hosts/
 - **Apps only one Mac has:** `hypr.lua` returns them, and the shared file gives
   them their Cmd+Option key.
 
-Rule: shared files never branch on the machine. They always include the same
-override path, and every host supplies every override file, even if empty.
+Rule: shared files never branch on the machine. The base holds everything the
+Macs have in common, defaults included. A host sets only what is different
+there, and leaves out the files it does not need.
 
 ## 3. Steps for the Neo (no visible change)
 
@@ -131,14 +129,12 @@ Keyboard: Norwegian Apple keyboard with Touch ID. Mouse: MX Master 3S.
 7. Already in `hosts/mini/`, to adjust once it runs:
    - `hardware.nix`: no lid, battery or fingerprint. Sleep turned off entirely
      (disable the `sleep`, `suspend`, `hibernate` and `hybrid-sleep` targets).
-   - `config/hypr.lua`: `nomac`, as on the Neo, since both keyboards are
-     Norwegian Apple layouts. No lock or dark screen while Stremio or mpv is
-     full screen. If the key left of 1 and the key right of the
-     left Shift are swapped, change `hid_apple.iso_layout`. The mouse
-     speed starts at 0. The scale for the TV is automatic; set it here if the
-     text is too small.
-   - `config/hyprlock.conf`: password only.
-   - `config/waybar.jsonc`: right side without the battery.
+   - `config/hypr.lua`: no lock or dark screen while Stremio or mpv is full
+     screen, and Cmd+Option+M for Stremio. The keyboard layout (`nomac`), mouse
+     speed (0) and automatic scale come from the shared
+     `config/hypr/hyprland.lua`; set them here if the Mini needs others. If the
+     key left of 1 and the key right of the left Shift are swapped, change
+     `hid_apple.iso_layout`.
    - `media.nix`: section 5.
 8. Clone the repo to `~/aurora-linux` and run
    `AURORA_HOST=mini bash bootstrap.sh`. Before restarting, open a new

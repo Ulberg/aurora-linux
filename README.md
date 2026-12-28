@@ -43,9 +43,9 @@ npm and pnpm refuse package versions younger than 30 days.
 ## Where things are
 
     flake.nix      versions, and which computers exist
-    hosts/<name>/  only for that Mac: neo, mini. machine.nix has its disk IDs,
-                   config/ its own part of the app settings (~/.config/host).
-    modules/       system, shared: desktop, lock screen, apps, terminal
+    hosts/<name>/  only what is different on that Mac: neo, mini. machine.nix has its disk IDs,
+                   config/ its changes to the app settings (~/.config/host).
+    modules/       the base every Mac imports (default.nix): desktop, lock screen, apps, terminal
     home/          Home Manager: links config/ into place, Git settings
     config/        the settings files themselves, shared
     bin/           update, rebuild and dev
@@ -59,5 +59,5 @@ npm and pnpm refuse package versions younger than 30 days.
 4. By hand: sign in to 1Password and turn on its SSH agent, enrol a fingerprint (Neo), sign in to Firefox, Slack and Tidal.
 
 A new install gets new disk IDs. `bootstrap.sh` copies them in, so commit `hosts/<name>/machine.nix` after.
-For another Mac, add `hosts/<name>/` with the same files in `config/`, and its two lines in `flake.nix`.
+For another Mac, add `hosts/<name>/default.nix` that imports `../../modules` and holds only what is different there, and add its line under `hosts` in `flake.nix`.
 The Mac is then called `<name>`, which is how `rebuild` knows which one it is on. For the Mini, see `plan.md`.

@@ -1,4 +1,4 @@
-// MacBook Neo: right side of the bar, with the battery
+// MacBook Neo: the battery on the right side of the bar
 {
   "modules-right": ["network", "wireplumber", "battery", "clock"],
 

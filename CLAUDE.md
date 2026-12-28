@@ -3,7 +3,7 @@
 NixOS through Aurora on a MacBook Neo (A18 Pro, 8 GB) and an M4 Mac mini, both aarch64-linux. Read README.md and KEYS.md first.
 
 - Apply with `rebuild`. Versions only change through `update`; never edit commits or run `nix flake update`.
-- Shared files never check which Mac they run on. What differs goes in `hosts/<name>/`; every Mac has the same files in `config/` there.
+- Shared files never check which Mac they run on. The base is `modules/default.nix` and `config/`. `hosts/<name>/` holds only what is different on that Mac, never a copy of something shared; a file that would be empty is left out.
 - Never edit `hosts/*/machine.nix` or `/etc/nixos`.
 - Do not declare `users.users.endreulberg` or change its password or groups: that password also unlocks the disk.
 - Do not override Mesa, the kernel or nixpkgs. Aurora supplies them.

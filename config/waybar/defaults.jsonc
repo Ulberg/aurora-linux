@@ -1,0 +1,4 @@
+// What a Mac can replace in its own hosts/<name>/config/waybar.jsonc
+{
+  "modules-right": ["network", "wireplumber", "clock"]
+}

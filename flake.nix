@@ -18,6 +18,12 @@
     let
       user = "endreulberg";
 
+      # Every Mac, and the Aurora version it runs. What is special to it is in hosts/<name>.
+      hosts = {
+        neo = aurora;
+        mini = aurora-mini;
+      };
+
       # A Mac running Aurora. Everything Aurora-specific stays in here.
       mkHost = name: aurora: let inherit (aurora.inputs) nixpkgs apple-silicon; in nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
@@ -39,7 +45,7 @@
 
       # My home folder. Kept separate from NixOS on purpose, so it never touches
       # the user account: that account's password also unlocks the disk.
-      mkHome = name: home-manager.lib.homeManagerConfiguration {
+      mkHome = name: _: home-manager.lib.homeManagerConfiguration {
         inherit (self.nixosConfigurations.${name}) pkgs;
         extraSpecialArgs = { inherit user; host = name; };
         modules = [ ./home ];
@@ -47,13 +53,8 @@
     in
     {
       # `rebuild` applies the system and the home folder of the Mac it runs on.
-      nixosConfigurations = {
-        neo = mkHost "neo" aurora;
-        mini = mkHost "mini" aurora-mini;
-      };
-      homeConfigurations = {
-        "${user}@neo" = mkHome "neo";
-        "${user}@mini" = mkHome "mini";
-      };
+      nixosConfigurations = builtins.mapAttrs mkHost hosts;
+      homeConfigurations = aurora.inputs.nixpkgs.lib.mapAttrs'
+        (name: version: { name = "${user}@${name}"; value = mkHome name version; }) hosts;
     };
 }

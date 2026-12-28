@@ -11,9 +11,14 @@ local change = "SUPER + CTRL"     -- Cmd+Ctrl
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 hl.config({
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0, allow_session_lock_restore = true },
+  input = {
+    kb_layout = "nomac", -- Norwegian Apple keyboard
+    kb_options = "lv3:alt_switch,caps:escape",
+    sensitivity = 0, -- mouse speed, -1 to 1
+  },
 })
--- This Mac's own part: keyboard, mouse, trackpad, and apps only it has.
--- The link is made by `rebuild`; without it, start anyway.
+-- What is different on this Mac (hosts/<name>/config/hypr.lua). It is loaded after
+-- the settings above, so it only sets what it changes. A Mac can do without the file.
 local host_file = os.getenv("HOME") .. "/.config/host/hypr.lua"
 local host_exists = io.open(host_file)
 local host = {}
