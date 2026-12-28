@@ -10,18 +10,20 @@ local change = "SUPER + CTRL"     -- Cmd+Ctrl
 ------------------------------------------------------------------ basics
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 hl.config({
-  input = {
-    kb_layout = "nomac",
-    kb_options = "lv3:alt_switch,caps:escape",
-    sensitivity = 0.4, -- trackpad speed, -1 to 1
-    touchpad = { natural_scroll = true },
-  },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0, allow_session_lock_restore = true },
 })
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+-- This Mac's own part: keyboard, mouse, trackpad, and apps only it has.
+-- The link is made by `rebuild`; without it, start anyway.
+local host_file = os.getenv("HOME") .. "/.config/host/hypr.lua"
+local host_exists = io.open(host_file)
+local host = {}
+if host_exists then
+  host_exists:close()
+  host = dofile(host_file) or {}
+end
 
 hl.on("hyprland.start", function()
-  hl.exec_cmd("hypridle") -- locks on lid close and after 5 minutes
+  hl.exec_cmd("hypridle") -- locks after 5 minutes and before sleep
   hl.exec_cmd("vicinae server")
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
@@ -65,6 +67,7 @@ app("S", "slacky", "slacky")
 app("T", "tidal", "tidal-hifi")
 app("X", "1password", "1password")
 app("E", "nautilus", "nautilus")
+for _, a in ipairs(host.apps or {}) do app(a[1], a[2], a[3]) end
 
 local directions = { H = { "left", -60, 0 }, J = { "down", 0, 60 }, K = { "up", 0, -60 }, L = { "right", 60, 0 } }
 for key, d in pairs(directions) do

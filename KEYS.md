@@ -11,6 +11,7 @@
 | Keys | Goes to |
 |---|---|
 | G F O S T X E | Ghostty, Firefox, Obsidian, Slack, Tidal, 1Password, Files (starts it if needed) |
+| M | Stremio (Mac mini only) |
 | H J K L | Window to the left, below, above, right |
 | 1-9 | Workspace |
 | D | Pop-up workspace |
@@ -22,7 +23,7 @@
 | H J K L | Move the window (add Shift to resize) |
 | 1-9 / D | Send the window to a workspace / the pop-up workspace |
 | F / M | Fullscreen / fill the screen but keep the bar |
-| Q | Lock (closing the lid also locks) |
+| Q | Lock (closing the lid on the Neo also locks) |
 | V | Clipboard history |
 | Space | Emoji |
 | W / B / A | Wi-Fi / Bluetooth / sound (q or Esc closes) |

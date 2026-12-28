@@ -3,6 +3,7 @@
 {
   imports = [
     ./machine.nix # written by Aurora's installer: disk IDs. Never edit or share between Macs.
+    ./hardware.nix
     ../../modules/desktop.nix
     ../../modules/lock.nix
     ../../modules/apps.nix

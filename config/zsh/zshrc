@@ -24,4 +24,5 @@ y() {
   rm -f -- "$tmp"
 }
 
+[ -f ~/.config/host/zshrc ] && source ~/.config/host/zshrc
 [ -f ~/.zshrc_private ] && source ~/.zshrc_private || true

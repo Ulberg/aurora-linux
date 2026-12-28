@@ -3,8 +3,12 @@
 # Changes no versions. If a build fails, the running system stays as it was.
 set -euo pipefail
 repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
-host="${AURORA_HOST:-neo}"
+host="${AURORA_HOST:-$(uname -n)}"   # each Mac is named after its folder in hosts/
 [ "$(id -u)" != 0 ] || { echo "Run this as yourself, without sudo."; exit 1; }
+[ -d "$repo/hosts/$host" ] || {
+  echo "This Mac is called '$host', and there is no hosts/$host. Say which one it is, once:"
+  echo "    AURORA_HOST=<name> rebuild      (<name>: $(cd "$repo/hosts" && echo *))"; exit 1; }
+home="$repo#homeConfigurations.\"$USER@$host\".activationPackage"
 nix_() { nix --extra-experimental-features 'nix-command flakes' "$@"; }
 
 git -C "$repo" add -A   # flakes only see files git knows about
@@ -12,7 +16,7 @@ git -C "$repo" add -A   # flakes only see files git knows about
 echo "==> Checking what has to be compiled"
 plan="$(mktemp)"; trap 'rm -f "$plan"' EXIT
 if ! nix_ build --dry-run --no-link "$repo#nixosConfigurations.$host.config.system.build.toplevel" \
-    "$repo#homeConfigurations.$USER.activationPackage" >"$plan" 2>&1; then
+    "$home" >"$plan" 2>&1; then
   tail -40 "$plan"; echo; echo "The config has an error (above). Nothing was changed."; exit 1
 fi
 big="$(sed -n '/will be built/,/will be fetched/p' "$plan" |
@@ -27,7 +31,7 @@ fi
 echo "==> System"
 nixos-rebuild switch --sudo --flake "$repo#$host" --max-jobs 1 --cores 4
 echo "==> Home folder"
-out="$(nix_ build --no-link --print-out-paths --max-jobs 1 --cores 4 "$repo#homeConfigurations.$USER.activationPackage")"
+out="$(nix_ build --no-link --print-out-paths --max-jobs 1 --cores 4 "$home")"
 # Links from the first setup (neo-dotfiles, later ~/dotfiles) are in the way; the files they point to stay.
 for f in "$HOME/.zshrc" "$HOME/.p10k.zsh"; do
   if [ -L "$f" ] && [[ "$(readlink "$f")" == "$HOME/neo-dotfiles/"* || "$(readlink "$f")" == "$HOME/dotfiles/"* ]]; then rm "$f"; fi

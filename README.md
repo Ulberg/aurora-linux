@@ -1,6 +1,6 @@
 # aurora-linux
 
-My computer, as code: NixOS on Apple Silicon (Aurora), Hyprland, Home Manager.
+My computers, as code: a MacBook Neo and an M4 Mac mini. NixOS on Apple Silicon (Aurora), Hyprland, Home Manager.
 
 ## Everyday
 
@@ -43,10 +43,11 @@ npm and pnpm refuse package versions younger than 30 days.
 ## Where things are
 
     flake.nix      versions, and which computers exist
-    hosts/neo/     only for the MacBook Neo. machine.nix has its disk IDs.
-    modules/       system: desktop, lock and Touch ID, apps, terminal
+    hosts/<name>/  only for that Mac: neo, mini. machine.nix has its disk IDs,
+                   config/ its own part of the app settings (~/.config/host).
+    modules/       system, shared: desktop, lock screen, apps, terminal
     home/          Home Manager: links config/ into place, Git settings
-    config/        the settings files themselves
+    config/        the settings files themselves, shared
     bin/           update, rebuild and dev
 
 ## Setting up again from nothing
@@ -54,8 +55,9 @@ npm and pnpm refuse package versions younger than 30 days.
 1. In macOS, install Aurora with NixOS and GNOME, user name `endreulberg`.
 2. Sign in to GitHub and get the repo:
    `nix-shell -p git gh --run "gh auth login && gh repo clone aurora-linux ~/aurora-linux"`
-3. `bash ~/aurora-linux/bootstrap.sh`, then restart and choose Hyprland at the login screen.
-4. By hand: sign in to 1Password and turn on its SSH agent, enrol a fingerprint, sign in to Firefox, Slack and Tidal.
+3. `AURORA_HOST=neo bash ~/aurora-linux/bootstrap.sh` (or `mini`), then restart and choose Hyprland at the login screen.
+4. By hand: sign in to 1Password and turn on its SSH agent, enrol a fingerprint (Neo), sign in to Firefox, Slack and Tidal.
 
-A new install gets new disk IDs. `bootstrap.sh` copies them in, so commit `hosts/neo/machine.nix` after.
-For another Mac, add `hosts/<name>/` and a line in `flake.nix`, then run `AURORA_HOST=<name> bash bootstrap.sh`.
+A new install gets new disk IDs. `bootstrap.sh` copies them in, so commit `hosts/<name>/machine.nix` after.
+For another Mac, add `hosts/<name>/` with the same files in `config/`, and its two lines in `flake.nix`.
+The Mac is then called `<name>`, which is how `rebuild` knows which one it is on. For the Mini, see `plan.md`.

@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # First run on a Mac with Aurora NixOS installed. Safe to run again.
+#   AURORA_HOST=<name> bash bootstrap.sh     <name> is a folder in hosts/: neo, mini
 # Reads /etc/nixos but never changes it, so it stays as a fallback.
 set -euo pipefail
 repo="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-etc="${ETC_NIXOS:-/etc/nixos}"; host="${AURORA_HOST:-neo}"
+etc="${ETC_NIXOS:-/etc/nixos}"; host="${AURORA_HOST:-}"
 stop() { echo "$1"; echo "Nothing was changed."; exit 1; }
 [ "$(id -u)" != 0 ] || stop "Run this as yourself, without sudo."
+[ -n "$host" ] && [ -f "$repo/hosts/$host/default.nix" ] ||
+  stop "Say which Mac this is: AURORA_HOST=<name> bash bootstrap.sh (<name>: $(cd "$repo/hosts" && echo *))"
 [ "$repo" = "$HOME/aurora-linux" ] || stop "This folder has to be $HOME/aurora-linux."
 grep -q "user = \"$(id -un)\"" "$repo/flake.nix" || stop "flake.nix is set up for another user than $(id -un)."
 [ -r "$etc/machine.nix" ] || stop "$etc/machine.nix is missing. Is this Aurora NixOS?"
@@ -29,6 +32,4 @@ fi
 [ -d "$repo/.git" ] || git -C "$repo" init -q -b main
 git -C "$repo" add -A
 nix --extra-experimental-features 'nix-command flakes' flake lock "$repo"
-"$repo/bin/rebuild"
-echo
-echo "Next: fprintd-list $USER    (shows your saved fingerprints)"
+AURORA_HOST="$host" "$repo/bin/rebuild"

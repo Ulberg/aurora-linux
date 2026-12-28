@@ -1,8 +1,9 @@
-{ config, user, ... }:
+{ config, user, host, ... }:
 let
   # Links straight into this repo, so edits apply at once without a rebuild.
   repo = "${config.home.homeDirectory}/aurora-linux";
-  link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/config/${path}";
+  linkRepo = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
+  link = path: linkRepo "config/${path}";
 in
 {
   imports = [ ./git.nix ./theme.nix ];
@@ -19,6 +20,8 @@ in
   };
 
   xdg.configFile = {
+    # This Mac's own settings. The files in config/ load theirs from here.
+    "host".source = linkRepo "hosts/${host}/config";
     "hypr".source = link "hypr";
     "nvim".source = link "nvim";
     "ghostty".source = link "ghostty";

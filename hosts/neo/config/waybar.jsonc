@@ -1,0 +1,13 @@
+// MacBook Neo: right side of the bar, with the battery
+{
+  "modules-right": ["network", "wireplumber", "battery", "clock"],
+
+  "battery": {
+    "states": { "low": 20, "critical": 10 },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰂄 {capacity}%",
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+    "tooltip-format": "{timeTo}"
+  }
+}

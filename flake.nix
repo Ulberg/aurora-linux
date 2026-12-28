@@ -27,22 +27,30 @@
           {
             nixpkgs.overlays = [ apple-silicon.overlays.default aurora.overlays.default ];
             nix.registry.nixpkgs.flake = nixpkgs.lib.mkDefault nixpkgs;
+            networking.hostName = name; # rebuild uses this to know which Mac it is on
             aurora.update.flake = "/home/${user}/aurora-linux#${name}";
           }
           ./hosts/${name}
         ];
       };
-    in
-    {
-      # The system: `rebuild` applies both of these.
-      nixosConfigurations.neo = mkHost "neo";
 
       # My home folder. Kept separate from NixOS on purpose, so it never touches
       # the user account: that account's password also unlocks the disk.
-      homeConfigurations.${user} = home-manager.lib.homeManagerConfiguration {
-        inherit (self.nixosConfigurations.neo) pkgs;
-        extraSpecialArgs = { inherit user; };
+      mkHome = name: home-manager.lib.homeManagerConfiguration {
+        inherit (self.nixosConfigurations.${name}) pkgs;
+        extraSpecialArgs = { inherit user; host = name; };
         modules = [ ./home ];
+      };
+    in
+    {
+      # `rebuild` applies the system and the home folder of the Mac it runs on.
+      nixosConfigurations = {
+        neo = mkHost "neo";
+        mini = mkHost "mini";
+      };
+      homeConfigurations = {
+        "${user}@neo" = mkHome "neo";
+        "${user}@mini" = mkHome "mini";
       };
     };
 }

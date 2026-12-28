@@ -1,0 +1,4 @@
+// Mac mini: right side of the bar
+{
+  "modules-right": ["network", "wireplumber", "clock"]
+}

@@ -8,7 +8,7 @@
 
   "modules-left": ["hyprland/workspaces"],
   "modules-center": [],
-  "modules-right": ["network", "wireplumber", "battery", "clock"],
+  "include": ["~/.config/host/waybar.jsonc"], // this Mac's right side
 
   "hyprland/workspaces": {
     "format": "{id}",
@@ -27,15 +27,6 @@
     "format": "{icon} {volume}%",
     "format-muted": "󰝟",
     "format-icons": ["󰕿", "󰖀", "󰕾"]
-  },
-
-  "battery": {
-    "states": { "low": 20, "critical": 10 },
-    "format": "{icon} {capacity}%",
-    "format-charging": "󰂄 {capacity}%",
-    "format-plugged": "󰂄 {capacity}%",
-    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
-    "tooltip-format": "{timeTo}"
   },
 
   "clock": {
