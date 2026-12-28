@@ -143,9 +143,11 @@ Keyboard: Norwegian Apple keyboard with Touch ID. Mouse: MX Master 3S.
 8. Clone the repo to `~/aurora-linux` and run
    `AURORA_HOST=mini bash bootstrap.sh`. Before restarting, open a new
    terminal and check that `sudo` works. Commit `hosts/mini/machine.nix`.
-   This moves the Mini to the same Aurora version as the Neo (23 December),
-   which has the HDMI fix for this Mac. The installed version stays in the
-   boot menu as a way back.
+   The Mini has its own Aurora version in `flake.nix` (`aurora-mini`), the
+   same commit the installer put there on 28 December. Its `machine.nix` needs
+   a setting that the Neo's older version does not have. `update` moves both
+   versions, and they can be one again once they are on the same commit. What
+   the installer set up stays in the boot menu as a way back.
 9. Optional, for the built-in speaker: `sudo aurora-speaker-upgrade`, starting
    at low volume. Sound over HDMI does not need it.
 

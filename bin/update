@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # update                 move to the newest versions that are at least 30 days old
 # update --check         only show what would change
-# update --now NAME...   skip the wait for a security fix (aurora, home-manager, or a plugin)
+# update --now NAME...   skip the wait for a security fix (aurora, aurora-mini, home-manager, or a plugin)
 #
 # Supply chain rules:
 #  - every version is an exact commit, recorded in git
@@ -58,15 +58,15 @@ if [ -z "$check" ] && ! git diff --quiet HEAD -- flake.nix flake.lock "$plugins"
   echo "flake.nix, flake.lock or the Neovim lock file has unsaved changes. Commit them first."; exit 1
 fi
 for n in $now; do
-  case "$n" in aurora|home-manager) ;; *) jq -e --arg n "$n" '.plugins[$n]' "$plugins" >/dev/null || { echo "Unknown name: $n"; exit 2; } ;; esac
+  case "$n" in aurora|aurora-mini|home-manager) ;; *) jq -e --arg n "$n" '.plugins[$n]' "$plugins" >/dev/null || { echo "Unknown name: $n"; exit 2; } ;; esac
 done
 
 echo "==> Looking for versions at least $days days old"
 [ "$now" = ' ' ] || echo "    WITHOUT the wait for:$now"
 new_flake="$(cat flake.nix)"
-for entry in "aurora aurora-silicon/nixos-aurora channel-testing" "home-manager nix-community/home-manager master"; do
+for entry in "aurora aurora-silicon/nixos-aurora channel-testing" "aurora-mini aurora-silicon/nixos-aurora channel-testing" "home-manager nix-community/home-manager master"; do
   read -r name path branch <<<"$entry"
-  old="$(grep -oE "github:$path/[0-9a-f]{40}" flake.nix | grep -oE '[0-9a-f]{40}$')"
+  old="$(sed -nE "/^ *$name(\.url)? = /,/;/s#.*github:$path/([0-9a-f]{40}).*#\1#p" flake.nix | head -1)"
   new="$(pick "https://github.com/$path" "$branch" "$old" "$name")"
   report "$name" "$old" "$new"
   new_flake="${new_flake//$old/$new}"

@@ -4,19 +4,22 @@
   inputs = {
     # Exact commits, moved only by `update`, which waits until they are 30 days old.
     aurora.url = "github:aurora-silicon/nixos-aurora/199800e9fba9b277add7109f0f001e3568a2aaf1";
+    # The Mini's own Aurora: its installer was newer than the version above, which
+    # cannot read the machine.nix it wrote. `update` moves both, and they meet once
+    # they are on the same commit.
+    aurora-mini.url = "github:aurora-silicon/nixos-aurora/13a5b03e770e3bd51beb3c3919c21cd64a90f99b";
     home-manager = {
       url = "github:nix-community/home-manager/3b8140d21fa0a70b1b38c2ed29853dfe686234a6";
       inputs.nixpkgs.follows = "aurora/nixpkgs"; # one nixpkgs: the one Aurora tests and caches
     };
   };
 
-  outputs = { self, aurora, home-manager, ... }:
+  outputs = { self, aurora, aurora-mini, home-manager, ... }:
     let
       user = "endreulberg";
-      inherit (aurora.inputs) nixpkgs apple-silicon;
 
       # A Mac running Aurora. Everything Aurora-specific stays in here.
-      mkHost = name: nixpkgs.lib.nixosSystem {
+      mkHost = name: aurora: let inherit (aurora.inputs) nixpkgs apple-silicon; in nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         specialArgs = { inherit user; };
         modules = [
@@ -45,8 +48,8 @@
     {
       # `rebuild` applies the system and the home folder of the Mac it runs on.
       nixosConfigurations = {
-        neo = mkHost "neo";
-        mini = mkHost "mini";
+        neo = mkHost "neo" aurora;
+        mini = mkHost "mini" aurora-mini;
       };
       homeConfigurations = {
         "${user}@neo" = mkHome "neo";
