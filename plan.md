@@ -21,7 +21,8 @@ hosts/
       waybar.jsonc    right side of the bar, battery included
   mini/
     default.nix, machine.nix, hardware.nix, media.nix
-    config/hypr.lua only the Stremio shortcut and no lock during films
+    config/hypr.lua screen scale, the Stremio shortcut, no lock during films
+    config/hyprlock.conf the same scale for the lock screen
 ```
 
 ## 2. How the overrides are loaded
@@ -131,8 +132,8 @@ Keyboard: Norwegian Apple keyboard with Touch ID. Mouse: MX Master 3S.
      (disable the `sleep`, `suspend`, `hibernate` and `hybrid-sleep` targets).
    - `config/hypr.lua`: no lock or dark screen while Stremio or mpv is full
      screen, and Cmd+Option+M for Stremio. The keyboard layout (`nomac`), mouse
-     speed (0) and automatic scale come from the shared
-     `config/hypr/hyprland.lua`; set them here if the Mini needs others. If the
+     speed (0) come from the shared `config/hypr/hyprland.lua`; set them here
+     if the Mini needs others. The screen scale is 3, for the TV. If the
      key left of 1 and the key right of the left Shift are swapped, change
      `hid_apple.iso_layout`.
    - `media.nix`: section 5.
@@ -157,9 +158,9 @@ December, on kernels older than the current one.
 | Graphics, Wi-Fi, Ethernet, storage, USB-C and Thunderbolt | Working |
 | Video decoding in hardware: H.264, HEVC, VP9, AV1 | Working |
 | Sound over HDMI, stereo and 5.1 | Working |
-| Bluetooth | Starts and stays on; no keyboard or mouse test recorded |
+| Bluetooth | Working with the Apple keyboard and the MX Master 3S, 28 December. Reconnecting after a restart is not confirmed |
 | HDMI picture | Works when connected at start. Plugging in later is untested |
-| HDMI in 4K | No test recorded on the built-in port |
+| HDMI in 4K | Working: 3840x2160 at 60 Hz on the LG TV, 28 December |
 | Sleep | Broken: can restart or never wake. Keep it off |
 | Headphone jack | Playback untested |
 
